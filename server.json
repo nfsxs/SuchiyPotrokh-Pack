@@ -1,3 +1,6 @@
 {
-  "ip": "78.46.105.214:25574"
+  "ip": "78.46.105.214:25574",
+  "launcherVersion": "1.0.0",
+  "launcherUrl": "https://github.com/nfsxs/SuchiyPotrokh-Pack/releases/download/v1.0.0/SwagLauncher-Setup-1.0.0.exe",
+  "changelog": "Первый релиз Swag Launcher с автообновлением."
 }
