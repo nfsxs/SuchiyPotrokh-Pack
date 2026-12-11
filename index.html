@@ -1,1 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWAG LAUNCHER — SuchiyPotrokh</title>
+  <style>
+    :root {
+      --bg: #030304;
+      --panel: rgba(10, 10, 15, 0.78);
+      --border: rgba(225, 29, 72, 0.38);
+      --accent: #e11d48;
+      --accent-bright: #f43f5e;
+      --accent-soft: #fda4af;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #eye-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(3, 3, 4, 0.15) 0%, rgba(3, 3, 4, 0.78) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: var(--accent-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 18px rgba(225, 29, 72, 0.35);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 8px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--accent-bright);
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(225, 29, 72, 0.42);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 34px rgba(244, 63, 94, 0.62);
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    .secondary-links {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 12px;
+    }
+
+    .secondary-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .secondary-links a:hover {
+      color: var(--accent-soft);
+    }
+
+    .steps {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: left;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .steps b {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="eye-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <main class="wrapper">
+    <section class="card">
+      <div class="badge">
+        <span class="dot"></span>
+        <span>SuchiyPotrokh Server</span>
+      </div>
+
+      <h1>Swag Launcher</h1>
+      <p class="subtitle">
+        Официальный лаунчер проекта. Автоматическая установка сборки модов, автообновление и быстрый вход на сервер.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Версия игры</div>
+          <div class="meta-value" id="mc-version">26.3 Fabric</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Лаунчер</div>
+          <div class="meta-value" id="launcher-version">Latest</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Платформа</div>
+          <div class="meta-value">Windows x64</div>
+        </div>
+      </div>
+
+      <a id="download-btn" class="download-btn" href="https://github.com/nfsxs" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="btn-text">Скачать лаунчер</span>
+      </a>
+
+      <div class="secondary-links">
+        <a id="releases-link" href="https://github.com/nfsxs" target="_blank" rel="noopener">Все релизы на GitHub</a>
+      </div>
+
+      <div class="steps">
+        <b>Как начать играть:</b><br />
+        1. Скачай и запусти <b>SwagLauncher</b> (Java уже встроена или подтянется автоматически).<br />
+        2. Выбери аккаунт (Ely.by или обычный ник) и нажми <b>«Играть»</b> — моды скачаются сами.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GITHUB_USER = "nfsxs";
+    // Автоматически берёт имя репозитория из URL вида https://nfsxs.github.io/<repo>/
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    const GITHUB_REPO = pathParts.length > 0 ? pathParts[0] : "SwagLauncher";
+
+    const REPO_URL = `https://github.com/${GITHUB_USER}/${GITHUB_REPO}`;
+    const RELEASES_URL = `${REPO_URL}/releases/latest`;
+    const SERVER_JSON_URL = `./server.json?t=${Date.now()}`;
+
+    const btn = document.getElementById("download-btn");
+    const btnText = document.getElementById("btn-text");
+    const launcherVerEl = document.getElementById("launcher-version");
+    const mcVerEl = document.getElementById("mc-version");
+    document.getElementById("releases-link").href = `${REPO_URL}/releases`;
+
+    btn.href = RELEASES_URL;
+
+    async function resolveDownloadLink() {
+      try {
+        const res = await fetch(SERVER_JSON_URL);
+        if (res.ok) {
+          const data = await res.json();
+          const ver = data.launcherVersion || data.version || data.latestVersion;
+          const url = data.launcherUrl || data.launcherDownloadUrl || data.downloadUrl || data.exeUrl;
+          const mc = data.minecraftVersion || data.mcVersion;
+
+          if (ver) launcherVerEl.textContent = ver.startsWith("v") ? ver : `v${ver}`;
+          if (mc) mcVerEl.textContent = mc;
+          if (url) {
+            btn.href = url;
+            btnText.textContent = ver ? `Скачать v${ver.replace(/^v/, "")}` : "Скачать лаунчер";
+            return;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const apiRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/releases/latest`);
+        if (apiRes.ok) {
+          const rel = await apiRes.json();
+          if (rel.tag_name) {
+            launcherVerEl.textContent = rel.tag_name;
+            btnText.textContent = `Скачать ${rel.tag_name}`;
+          }
+          if (Array.isArray(rel.assets) && rel.assets.length > 0) {
+            const exeAsset = rel.assets.find(a => a.name.endsWith(".exe") || a.name.endsWith(".msi")) || rel.assets[0];
+            if (exeAsset && exeAsset.browser_download_url) {
+              btn.href = exeAsset.browser_download_url;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    resolveDownloadLink();
+
+    // === АНИМИРОВАННЫЙ ASCII-ГЛАЗ НА ФОНЕ ===
+    const canvas = document.getElementById("eye-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const RAMP = " .'`^,:;i!l><~+-_?][}{1)(|/tfjrxnvczXJCLQ0OZmwq*#MW&8%B@$";
+    const COLS = 135;
+    const EYE_SIZE = 0.78;
+    const ACCENT_R = 0.62, ACCENT_G = 0.08, ACCENT_B = 0.10;
+
+    let refW = 1, refH = 1, refData = null;
+    const refImg = new Image();
+    refImg.src = "./ref_crimson_eye.jpg";
+    refImg.onload = () => {
+      const off = document.createElement("canvas");
+      refW = refImg.width;
+      refH = refImg.height;
+      off.width = refW;
+      off.height = refH;
+      const octx = off.getContext("2d");
+      octx.drawImage(refImg, 0, 0);
+      refData = octx.getImageData(0, 0, refW, refH).data;
+    };
+
+    let targetMX = 0, targetMY = 0, lastMove = performance.now() / 1000;
+    let yaw = 0, pitch = 0, vyaw = 0, vpitch = 0, pupilScale = 1;
+    let blinkT = -1, nextBlink = 4.5, clickPulse = 0, glitchPulse = 0, hoverBoost = 0;
+
+    window.addEventListener("mousemove", e => {
+      targetMX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+      targetMY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+      lastMove = performance.now() / 1000;
+    });
+
+    window.addEventListener("mousedown", () => {
+      blinkT = 0;
+      clickPulse = 1.0;
+      glitchPulse = 0.7;
+    });
+
+    btn.addEventListener("mouseenter", () => { hoverBoost = 1; clickPulse = Math.max(clickPulse, 0.35); });
+    btn.addEventListener("mouseleave", () => { hoverBoost = 0; });
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const fract = v => v - Math.floor(v);
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const hash21 = (x, y) => {
+      let px = fract(x * 127.1), py = fract(y * 311.7);
+      const d = px * (px + 19.19) + py * (py + 19.19);
+      return fract((px + d) * (py + d));
+    };
+    const hashNoise = (x, y, s) => 0.5 + 0.5 * (
+      Math.sin(x * 2.3 + y * 3.1 + s) * 0.45 +
+      Math.cos(x * 5.7 - y * 4.9 + s * 1.6) * 0.30 +
+      Math.sin(x * 13.1 + y * 11.7 - s * 2.1) * 0.15 +
+      Math.cos(x * 27.3 - y * 23.9 + s * 0.7) * 0.10
+    );
+
+    function sampleRef(u, v) {
+      if (!refData) return [0.35, 0.08, 0.09];
+      const x = Math.floor(clamp(u, 0.002, 0.998) * (refW - 1));
+      const y = Math.floor(clamp(v, 0.002, 0.998) * (refH - 1));
+      const idx = (y * refW + x) * 4;
+      return [refData[idx] / 255, refData[idx + 1] / 255, refData[idx + 2] / 255];
+    }
+
+    let prevTime = performance.now() / 1000;
+    function frame(nowMs) {
+      const t = nowMs / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, t - prevTime));
+      prevTime = t;
+
+      const w = canvas.width, h = canvas.height;
+      let mx = targetMX, my = targetMY;
+      if (t - lastMove > 6.0) {
+        mx = Math.sin(t * 0.45) * 0.46 + Math.cos(t * 0.95) * 0.14;
+        my = Math.cos(t * 0.36) * 0.28;
+      }
+
+      if (t > nextBlink && blinkT < 0) {
+        blinkT = 0;
+        nextBlink = t + 6.5 + Math.random() * 3.0;
+      }
+      let manualBlink = 0;
+      if (blinkT >= 0) {
+        const dur = 0.45;
+        blinkT += dt;
+        if (blinkT < dur) {
+          const u = blinkT / dur;
+          if (u < 0.34) manualBlink = Math.sin((u / 0.34) * Math.PI * 0.5);
+          else if (u < 0.44) manualBlink = 1;
+          else manualBlink = Math.sin((1 - (u - 0.44) / 0.56) * Math.PI * 0.5);
+        } else blinkT = -1;
+      }
+
+      clickPulse = Math.max(0, clickPulse - dt * 2.2);
+      glitchPulse = Math.max(0, glitchPulse - dt * 2.6);
+
+      const desYaw = clamp(mx * 0.58 + 0.005 * Math.sin(t * 2.1), -0.62, 0.62);
+      const desPitch = clamp(my * 0.46 + 0.004 * Math.cos(t * 1.9), -0.46, 0.46);
+      vyaw += ((desYaw - yaw) * 72 - vyaw * 15) * dt;
+      vpitch += ((desPitch - pitch) * 72 - vpitch * 15) * dt;
+      yaw += vyaw * dt;
+      pitch += vpitch * dt;
+
+      const proximity = clamp(1 - Math.hypot(mx, my) / 0.85, 0, 1);
+      const threat = Math.min(1.65, proximity * 0.85 + clickPulse * 0.85 + hoverBoost * 0.7);
+      const desPupil = clamp(1.12 - 0.44 * proximity - 0.22 * clickPulse - 0.3 * hoverBoost, 0.48, 1.25);
+      pupilScale += (desPupil - pupilScale) * Math.min(1, dt * 11);
+      const lidOpen = clamp((0.72 - 0.14 * clickPulse - 0.06 * proximity - 0.12 * hoverBoost) * (1 - manualBlink), 0, 0.88);
+
+      ctx.fillStyle = "#030304";
+      ctx.fillRect(0, 0, w, h);
+
+      const cellW = w / COLS;
+      const cellH = cellW * 1.46;
+      const rows = Math.max(36, Math.ceil(h / cellH));
+      const offY = Math.floor((h - rows * cellH) * 0.5);
+      ctx.font = `bold ${Math.max(6.5, cellH * 0.94)}px Consolas, monospace`;
+
+      const halfW = w * 0.5, halfH = h * 0.5;
+      const invUnit = 1 / Math.max(10, Math.min(w * 0.5625, h) * 0.5 * EYE_SIZE);
+      const rSphere = 1.18, invR = 1 / rSphere;
+      const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const irisOuter = 0.34, pupilR = 0.132 * pupilScale;
+      const invPupil = (1 / Math.max(0.48, pupilScale) - 1) * 0.52;
+      const openFactor = Math.min(1, lidOpen / 0.3);
+      const gazeLidShift = pitch * 0.3, cornerY = gazeLidShift * 0.22;
+      const blinkPull = (0.72 - lidOpen) * 0.2;
+      const tTick = Math.floor(t * 48);
+      const sliceProb = clamp((6 + glitchPulse * 24) / Math.max(rows, 1), 0, 0.52);
+
+      for (let r = 0; r < rows; r++) {
+        let shC = 0, rowBoost = 0;
+        if (glitchPulse > 0.05 && hash21(r, tTick) < sliceProb) {
+          shC = Math.floor(hash21(r + 17.3, tTick) * 41 - 20);
+          if (r % 3 === 0) rowBoost = glitchPulse * 0.45;
+        }
+        const drawY = offY + (r + 0.85) * cellH;
+        const cellPxY = offY + (r + 0.5) * cellH;
+        const ay = (cellPxY - halfH) * invUnit;
+        const nyScreen = (cellPxY - halfH) / Math.max(1, halfH);
+
+        for (let c = 0; c < COLS; c++) {
+          let sc = (c - shC) % COLS;
+          if (sc < 0) sc += COLS;
+          const cellPxX = (sc + 0.5) * cellW;
+          const ax = (cellPxX - halfW) * invUnit;
+          const nxScreen = (cellPxX - halfW) / Math.max(1, halfW);
+
+          const nx = ax * invR, ny = ay * invR;
+          const r2 = ax * ax + ay * ay;
+          const nz = r2 < rSphere * rSphere ? Math.sqrt(rSphere * rSphere - r2) * invR : 0;
+
+          const tiltX = ax * 0.97 + ay * 0.2, tiltY = -ax * 0.2 + ay * 0.97;
+          const absTiltX = Math.abs(tiltX);
+          const arch = absTiltX < 1.46 ? Math.pow(Math.max(0, 1 - (tiltX / 1.46) ** 2), 0.86) : 0;
+          const vig = 1 - smoothstep(0.68, 1.18, Math.hypot(nxScreen * 0.92, nyScreen * 0.96)) * 0.82;
+          const skinN = hashNoise(ax * 7.8, ay * 8.8, 2.4);
+
+          const midShift = gazeLidShift * 0.38 * arch * openFactor;
+          const upperY = cornerY + midShift - lidOpen * 0.9 * arch;
+          const lowerY = cornerY + midShift + lidOpen * 0.78 * arch;
+          const insideLids = lidOpen > 0.012 && tiltY > upperY && tiltY < lowerY && absTiltX < 1.46;
+
+          let toneMode = 0, lum = 0.02, mixWhite = 0;
+
+          if (insideLids) {
+            const x1 = nx * cy + nz * sy, z1 = -nx * sy + nz * cy;
+            const y2 = ny * cp - z1 * sp, z2 = ny * sp + z1 * cp;
+            const proj = 0.54 / Math.max(0.35, z2 + 0.5);
+            const uIris = 0.5 + x1 * proj, vIris = 0.5 + y2 * proj;
+            const du = uIris - 0.5, dv = vIris - 0.5;
+            const rad = Math.hypot(du, dv), ang = Math.atan2(dv, du);
+
+            if (rad >= irisOuter) {
+              const veins = Math.min(1, (Math.pow(Math.abs(Math.sin(ang * 15 + Math.sin(rad * 24) * 2.3)), 10) +
+                0.55 * Math.pow(Math.abs(Math.sin(ang * 31 - Math.cos(rad * 36) * 1.9)), 12)) * smoothstep(irisOuter, irisOuter + 0.18, rad));
+              const splat = hashNoise(uIris * 28, vIris * 28, 3.1);
+              if (splat > 0.88) lum = 0.02;
+              else {
+                const sh = clamp(0.86 - (rad - irisOuter) * 1.18 - 0.22 * (1 - nz), 0.18, 0.88);
+                if (veins > 0.26) { toneMode = 1; lum = Math.min(0.88, sh * 0.8 + veins * 0.32); }
+                else if (veins > 0.14) { toneMode = 2; lum = sh * 0.9; mixWhite = Math.max(0, 1 - veins * 2.4); }
+                else { toneMode = 0; lum = sh; }
+              }
+            } else if (rad < pupilR) {
+              lum = 0.01;
+            } else {
+              const radW = rad * (1 + smoothstep(irisOuter, 0.06, rad) * invPupil);
+              const [sr, sg, sb] = sampleRef(0.5 + Math.cos(ang) * radW, 0.5 + Math.sin(ang) * radW);
+              const refLum = 0.3 * sr + 0.59 * sg + 0.11 * sb;
+              const shard = Math.pow(Math.abs(Math.sin(ang * 7 + 0.35)), 11) * 0.82 +
+                Math.pow(Math.abs(Math.cos(ang * 15 - 0.8)), 14) * 0.68 +
+                Math.pow(Math.abs(Math.sin(ang * 29 + rad * 24)), 7) * 0.52;
+              const dRim = rad - (irisOuter - 0.052);
+              const rimF = Math.exp(-(dRim * dRim) / 0.0018) * (0.45 + 0.85 * hashNoise(ang * 6, rad * 26, 1.7));
+              const iWhite = Math.min(1, (refLum > 0.39 ? 0.9 : 0) + shard * 0.78 + rimF * 0.85);
+              const spokes = Math.pow(Math.abs(Math.sin(ang * 9 + 0.25)), 6) * 0.72;
+              const innerMask = smoothstep(irisOuter - 0.02, pupilR + 0.03, rad);
+              const iFib = 0.36 + 0.64 * Math.abs(Math.sin(ang * 42 + Math.sin(rad * 34) * 1.8));
+              const iAcc = Math.min(1, (0.38 + 0.48 * sr + 0.32 * iFib + spokes * innerMask * 0.55) * (1 + 0.28 * threat));
+
+              if (iWhite >= 0.62 && spokes * innerMask < 0.46) { toneMode = 0; lum = Math.min(0.94, 0.55 + iWhite * 0.38); }
+              else if (iWhite > 0.36 && spokes * innerMask < 0.52) { toneMode = 2; lum = Math.max(iAcc, iWhite * 0.88); mixWhite = Math.min(1, (iWhite - 0.28) * 1.35); }
+              else { toneMode = 1; lum = iAcc * 0.88; }
+              if (rad >= irisOuter - 0.03) { lum *= 0.2; toneMode = 1; }
+            }
+
+            const s1dx = ax + 0.18 - yaw * 0.45, s1dy = ay + 0.16 - pitch * 0.45;
+            const glint = Math.min(1, Math.exp(-(s1dx * s1dx + s1dy * s1dy) / 0.004));
+            if (glint > 0.28) { toneMode = 0; lum = Math.min(1, Math.max(lum, glint * 1.05)); }
+            lum *= 0.26 + 0.74 * smoothstep(0, 0.14, tiltY - upperY) * smoothstep(0, 0.06, lowerY - tiltY);
+          } else {
+            let ink = false;
+            if (absTiltX < 1.48) {
+              const rim = 0.65 + 0.35 * arch;
+              if (Math.abs(tiltY - upperY) < 0.042 * rim || Math.abs(tiltY - lowerY) < 0.032 * rim) ink = true;
+            }
+            if (!ink) {
+              const nearEye = smoothstep(2.45, 1.35, Math.abs(ax)) * smoothstep(1.85, 0.95, Math.abs(ay));
+              let sLum = skinN * 0.52 * vig;
+              if (nearEye > 0.01 && refData) {
+                const vShift = blinkPull * Math.tanh((tiltY - (upperY + lowerY) * 0.5) * 8);
+                const [sr, sg] = sampleRef(clamp(0.5 + ax * 0.3, 0.02, 0.98), clamp(0.5 + ay * 0.4 + vShift, 0.02, 0.98));
+                sLum = Math.min(1, ((0.35 * sr + 0.5 * sg + 0.35 * skinN) * nearEye + skinN * 0.54 * (1 - nearEye)) * vig);
+              }
+              if (sLum > 0.63) { toneMode = 0; lum = 0.86 * vig; }
+              else if (sLum > 0.27) { toneMode = 1; lum = clamp(sLum * 0.76 * (1 + 0.16 * threat), 0.16, 0.62); }
+            }
+          }
+
+          if (rowBoost > 0) { lum = Math.min(1, lum + rowBoost); if (toneMode === 0) { toneMode = 2; mixWhite = 0.55; } }
+          const density = clamp(lum + (hash21(sc * 0.73 + 3.17, r * 0.73 + 3.17) - 0.5) * 0.087, 0, 1);
+          if (density <= 0.1) continue;
+          const chIdx = Math.floor(density * (RAMP.length - 1));
+          if (chIdx <= 0) continue;
+
+          if (toneMode === 0) {
+            const k = 0.16 + lum * 0.78;
+            ctx.fillStyle = `rgb(${(k * 242) | 0},${(k * 245) | 0},${(k * 252) | 0})`;
+          } else if (toneMode === 1 || lum < 0.48) {
+            const k = 0.14 + lum * 0.88;
+            ctx.fillStyle = `rgb(${(ACCENT_R * k * 255) | 0},${((ACCENT_G + 0.015) * k * 255) | 0},${((ACCENT_B + 0.02) * k * 255) | 0})`;
+          } else {
+            const m = clamp(mixWhite * clamp((lum - 0.35) / 0.65, 0, 1), 0, 1);
+            ctx.fillStyle = `rgb(${((ACCENT_R * 0.94 * (1 - m) + 0.88 * m) * 255) | 0},${(((ACCENT_G + 0.02) * (1 - m) + 0.89 * m) * 255) | 0},${(((ACCENT_B + 0.025) * (1 - m) + 0.92 * m) * 255) | 0})`;
+          }
+          ctx.fillText(RAMP[chIdx], c * cellW, drawY);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
